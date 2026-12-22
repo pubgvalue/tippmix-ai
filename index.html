@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d14">
+  <title>TIPPMIX AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">T</span> TIPPMIX <b>AI</b></a>
+  <nav><a href="#generator">Generátor</a><a href="#stats">Statisztikák</a><a href="#how">Hogyan működik?</a></nav>
+  <span class="status"><i></i> BÉTA VERZIÓ</span>
+</header>
+<main>
+  <section class="hero">
+    <div class="eyebrow">LABDARÚGÁS · ADATALAPÚ ELEMZÉS</div>
+    <h1>Okosabb döntések.<br><em>Átlátható tippek.</em></h1>
+    <p>Adj meg egy mérkőzést, és készíts statisztikai becslést. Nincs garantált nyeremény – csak ellenőrizhető számítások.</p>
+    <a class="primary" href="#generator">Tipp készítése <span>↘</span></a>
+  </section>
+
+  <section class="layout" id="generator">
+    <div class="panel">
+      <div class="section-head"><div><div class="eyebrow">01 / MÉRKŐZÉS</div><h2>Új elemzés</h2></div><span class="pill">KÉZI MÓD</span></div>
+      <form id="matchForm">
+        <label>Hazai csapat<input id="home" required placeholder="Pl. Arsenal"></label>
+        <label>Vendég csapat<input id="away" required placeholder="Pl. Chelsea"></label>
+        <div class="two">
+          <label>Hazai forma (utolsó 5)<input id="homeForm" type="number" min="0" max="15" value="10" required><small>Győzelem = 3, döntetlen = 1 pont</small></label>
+          <label>Vendég forma (utolsó 5)<input id="awayForm" type="number" min="0" max="15" value="7" required><small>Győzelem = 3, döntetlen = 1 pont</small></label>
+        </div>
+        <div class="two">
+          <label>Hazai rúgott gól / meccs<input id="homeGoals" type="number" min="0" max="6" step=".1" value="1.8" required></label>
+          <label>Vendég rúgott gól / meccs<input id="awayGoals" type="number" min="0" max="6" step=".1" value="1.3" required></label>
+        </div>
+        <div class="two">
+          <label>Hazai kapott gól / meccs<input id="homeConceded" type="number" min="0" max="6" step=".1" value="0.9" required></label>
+          <label>Vendég kapott gól / meccs<input id="awayConceded" type="number" min="0" max="6" step=".1" value="1.2" required></label>
+        </div>
+        <button class="primary full" type="submit">Elemzés készítése <span>→</span></button>
+      </form>
+      <p class="hint">A számítás a megadott adatokon és egyszerű Poisson-gólmodellen alapul. A bemeneti adatok pontosságáért a felhasználó felel.</p>
+    </div>
+
+    <div class="panel result-panel" id="resultPanel">
+      <div class="section-head"><div><div class="eyebrow">02 / EREDMÉNY</div><h2>Elemzési eredmény</h2></div><span class="pill muted" id="resultState">VÁRAKOZIK</span></div>
+      <div id="emptyState" class="empty"><div class="ball">⚽</div><h3>Még nincs elemzés</h3><p>Töltsd ki a mérkőzés adatait, majd indítsd el a számítást.</p></div>
+      <div id="result" hidden>
+        <div class="match-title"><span id="homeName"></span><b>VS</b><span id="awayName"></span></div>
+        <div class="prob-grid">
+          <div><small>HAZAI (1)</small><strong id="pHome">–</strong></div>
+          <div><small>DÖNTETLEN (X)</small><strong id="pDraw">–</strong></div>
+          <div><small>VENDÉG (2)</small><strong id="pAway">–</strong></div>
+        </div>
+        <div class="meter"><div id="meterHome"></div><div id="meterDraw"></div><div id="meterAway"></div></div>
+        <div class="insights">
+          <div><span>Várható gólok</span><b id="expectedGoals">–</b></div>
+          <div><span>2,5 gól felett</span><b id="over25">–</b></div>
+          <div><span>Mindkét csapat gólt szerez</span><b id="btts">–</b></div>
+          <div><span>Legvalószínűbb eredmény</span><b id="score">–</b></div>
+        </div>
+        <div class="recommendation"><small>MODELL AJÁNLÁSA</small><h3 id="recommendation">–</h3><p id="recommendationNote"></p></div>
+        <button class="secondary full" id="addSlip">＋ Hozzáadás a szelvényhez</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel slip-panel">
+    <div class="section-head"><div><div class="eyebrow">03 / SZELVÉNY</div><h2>Kombinált tippek</h2></div><span class="pill" id="slipCount">0 ESEMÉNY</span></div>
+    <div id="slipEmpty" class="empty compact">Még nincs kiválasztott esemény.</div>
+    <div id="slipItems"></div>
+    <div class="slip-actions"><button class="secondary" id="clearSlip">Szelvény ürítése</button><button class="primary" id="copySlip">Tippek másolása</button></div>
+    <p class="hint">A szelvény csak a kiválasztott becsléseket rendezi össze. Odds és várható nyeremény csak megbízható oddsforrás bekötése után jelenik meg.</p>
+  </section>
+
+  <section class="stats" id="stats">
+    <div><div class="eyebrow">04 / ÁTLÁTHATÓSÁG</div><h2>Ne csak a tippeket nézd.<br><em>Mérd az eredményt.</em></h2></div>
+    <div class="stat-card"><strong id="analysisCount">0</strong><span>Elkészített elemzés ezen az eszközön</span></div>
+    <div class="stat-card"><strong id="slipTotal">0</strong><span>Szelvényhez adott esemény</span></div>
+  </section>
+
+  <section class="panel" id="how">
+    <div class="eyebrow">FONTOS TUDNIVALÓ</div><h2>Hogyan működik?</h2>
+    <p class="muted-text">A jelenlegi verzió egy egyszerű, magyarázható statisztikai modellt használ. A megadott forma- és gólátlagokból várható gólszámot számol, majd Poisson-eloszlással becsüli a lehetséges eredményeket. Ez nem gépi tanulással betanított modell, nem használ automatikusan friss mérkőzésadatokat, és nem garantál nyereményt.</p>
+  </section>
+</main>
+<footer>TIPPMIX AI <span>Felelősségteljes játék. 18+ · A fogadás veszteség kockázatával jár.</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
